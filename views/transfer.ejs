@@ -1,0 +1,23 @@
+<%- include('./partials/header.ejs'); -%>
+  <body class="con_trans">
+    <div class="container-fluid">
+        <div class="row row_cus">
+<div class="transfer-det col-md-4">
+    <h1>Money Transfer</h1>
+    <h3>Sender's Name :- <%= nameCustomer.name %></h3>
+    <form action="/sendmoney" method="post">
+
+    <h3 class="h3-in">Recipient Name :- </h3>
+    <select class="dropdown" name="recipient_name" id="recipient" required>
+        <option value=""disabled selected hidden>--Select Recipient Name--</option>
+        <% for(var i=0;i<listCustomers.length;i++){ %>
+            <option value="<%= listCustomers[i]._id %>"><%= listCustomers[i].name %></option>
+        <% } %>
+    </select>
+
+    <h3>Enter Amount to transfer :- <input class="form-control inp" type="number" name="amount" min="1" required></h3>
+    <button type="submit" class="btn btn-success send-btn" name="send_btn" value=<%= nameCustomer._id %>>Send Money</button>
+    </form>
+</div>
+</div>
+<%-include('./partials/footer.ejs'); -%>

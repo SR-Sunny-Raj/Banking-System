@@ -1,0 +1,43 @@
+<%- include('./partials/header.ejs'); -%>
+<body>
+    <div class="container-fluid con">
+<div class="row customer-table">
+    <div class="col-md-9">
+<h1>Customers</h1>
+<table class="table table-striped table-striped">
+    <thead>
+        <tr>
+            <th>Sl no.</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Account Balance</th>
+            <th>Operation</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% for(var i=0;i<customerList.length;i++){ %>
+            <tr>
+                <td><%= i+1 %></td>
+                <td><%= customerList[i].name %></td>
+                <td><%= customerList[i].mail %></td>
+                <td><%= customerList[i].balance %></td>
+                <form action="/showcustomer" method="POST">
+                <td><button class="w-100 btn btn-info" type="submit" name="button" value=<%= customerList[i]._id %>>Check Details</button></td>
+            </form>
+            </tr>
+       <% } %>
+    </tbody>
+</table>
+</div>
+</div>
+<% if(newFlag==='1'){ %>
+    <script type="text/javascript">
+    alert("Account Created Successfully.");
+    </script>
+    <% } %>
+<% if(newFlag==='2'){ %>
+    <script type="text/javascript">
+    alert("An account with that Email-ID already exists!! Please use a different Email-ID.");
+    </script>
+    <% } %>
+<%-include('./partials/footer.ejs'); -%>
