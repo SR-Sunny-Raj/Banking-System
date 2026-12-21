@@ -1,4 +1,5 @@
 require('dotenv').config();
+const compression = require('compression');
 const express = require('express');
 const mongoose = require('mongoose');
 const app = express();
@@ -6,8 +7,15 @@ const app = express();
 let flag = '0';
 let newflag = '0';
 
+app.disable('x-powered-by');
+app.use(compression());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+app.use(
+  express.static('public', {
+    maxAge: '7d',
+    etag: true,
+  })
+);
 app.set('view engine', 'ejs');
 
 const mongoUri = process.env.MONGODB_URI;
@@ -19,7 +27,7 @@ if (!mongoUri) {
 // Customer Schema
 const customerSchema = new mongoose.Schema({
   name: String,
-  mail: String,
+  mail: { type: String, index: true },
   balance: Number,
 });
 
@@ -49,28 +57,27 @@ const dummyCustomers = [
   { name: 'Shubham Kumar', mail: 'skumar@mail.com', balance: 350000 },
 ];
 
+// Seed dummy customers once at startup if DB is empty
+async function seedDummyCustomers() {
+  const count = await Customer.estimatedDocumentCount();
+  if (count === 0) {
+    await Customer.insertMany(dummyCustomers);
+    console.log('Successfully seeded dummy customers');
+  }
+}
+
 // Home route of the website
-app.get('/', async (req, res) => {
+app.get('/', (req, res) => {
   flag = '0';
   newflag = '0';
-  try {
-    const count = await Customer.countDocuments();
-    if (count === 0) {
-      await Customer.insertMany(dummyCustomers);
-      console.log('Successfully seeded dummy customers');
-    }
-    res.render('Home');
-  } catch (err) {
-    console.error('Error loading home page:', err);
-    res.status(500).send('Internal Server Error');
-  }
+  res.render('Home');
 });
 
 // GET request for customers
 app.get('/customers', async (req, res) => {
   flag = '0';
   try {
-    const foundItem = await Customer.find({});
+    const foundItem = await Customer.find({}).lean();
     res.render('customers', { customerList: foundItem, newFlag: newflag });
   } catch (err) {
     console.error('Error fetching customers:', err);
@@ -84,7 +91,7 @@ app.post('/showcustomer', async (req, res) => {
   newflag = '0';
   const customerId = req.body.button;
   try {
-    const foundList = await Customer.findById(customerId);
+    const foundList = await Customer.findById(customerId).lean();
     if (!foundList) {
       return res.redirect('/customers');
     }
@@ -102,8 +109,8 @@ app.post('/transfer', async (req, res) => {
   const customerId = req.body.transfer_btn;
   try {
     const [foundList, foundItem] = await Promise.all([
-      Customer.findById(customerId),
-      Customer.find({}),
+      Customer.findById(customerId, 'name').lean(),
+      Customer.find({}, 'name').lean(),
     ]);
     if (!foundList) {
       return res.redirect('/customers');
@@ -175,7 +182,7 @@ app.post('/sendmoney', async (req, res) => {
 app.get('/transactions', async (req, res) => {
   newflag = '0';
   try {
-    const foundItem = await Transaction.find({});
+    const foundItem = await Transaction.find({}).lean();
     res.render('transactions', { transactionAll: foundItem, flag: flag });
   } catch (err) {
     console.error('Error fetching transactions:', err);
@@ -220,6 +227,7 @@ async function startServer() {
   try {
     await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB');
+    await seedDummyCustomers();
     app.listen(port, () => {
       console.log(`Server has started successfully on port ${port}`);
     });
