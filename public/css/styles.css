@@ -1,172 +1,400 @@
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@1,400;1,500;1,700&display=swap');
-/* Default CSS reset */
-* {
-  margin: 0;
-  padding: 0;
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap');
+
+/* Base reset & sticky footer layout */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/* NavBar CSS */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.page-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.page-content {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* NavBar */
 .navbar {
-  padding-top: 15px;
-  padding-bottom: 15px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   border: 0;
   border-radius: 0;
   margin-bottom: 0;
   font-size: 12px;
-  letter-spacing: 5px;
-  margin-left: 0;
-  margin-right: 0;
+  letter-spacing: 3px;
 }
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.title-img {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 .navbar-nav li a:hover {
   color: #1abc9c !important;
 }
 
-/* Title Image CSS */
-.title-img {
-  padding-right: 5px;
+/* Home page */
+.home-wrapper {
+  padding-top: 40px;
+  padding-bottom: 40px;
 }
 
-/* Home CSS */
-.home-img {
-  width: 55rem;
-  height: 45rem;
+.home_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .home-con {
-  padding: 9% 0 0 13vw;
   font-family: 'Ubuntu', sans-serif;
-}
-
-/* Media Query for Home Image */
-@media (max-width: 1350px) {
-  .home-img {
-    width: 45rem;
-    height: 35rem;
-    padding-top: 25px;
-  }
-}
-@media (max-width: 1150px) {
-  .home-img {
-    width: 35rem;
-    height: 25rem;
-    padding-top: 25px;
-  }
-}
-@media (max-width: 1000px) {
-  .home-img {
-    display: none;
-  }
-}
-
-/* Transaction Table , CustomerView Table and  Customer Table */
-.customer-table,
-.transac_table,
-.row_cus {
-  display: flex;
-  justify-content: center;
-  margin-top: 8%;
-}
-
-.cus-det,
-.transfer-det,.new-user {
   text-align: center;
-  /* padding-left: 100px; */
+  padding: 20px 32px;
 }
-.new-user label{
-  text-align: left;
+
+.home-h1 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 0;
 }
-.cus-btn,
-.send-btn {
-  margin: 25px 0 25px;
+
+.home-sub {
+  font-size: 18px;
+  color: #555;
+  margin-top: 12px;
 }
+
+.home_btn {
+  margin-top: 24px;
+}
+
+.home-img-col {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.home-img {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Tables (Customers & Transactions) */
+.table-page-wrapper {
+  padding-top: 32px;
+  padding-bottom: 40px;
+}
+
+.page-heading {
+  font-family: 'Ubuntu', sans-serif;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.table-responsive {
+  border: 0;
+}
+
+.table > tbody > tr > td,
+.table > thead > tr > th {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.email-cell {
+  word-break: break-word;
+}
+
+.empty-state {
+  font-family: 'Ubuntu', sans-serif;
+  color: #555;
+  font-size: 20px;
+}
+
+/* Background pages & centered cards */
+.con_cusview {
+  background: url('../images/customer_bg.jpg') no-repeat center center;
+  background-size: cover;
+}
+
+.con_trans {
+  background: url('../images/transfer_bg.jpg') no-repeat center center;
+  background-size: cover;
+}
+
+.con_new {
+  background: url('../images/new_bg.jpg') no-repeat center center;
+  background-size: cover;
+}
+
+.card-page-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 32px;
+  padding-bottom: 40px;
+}
+
+.home-page-content {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.card-page-content > .container {
+  width: 100%;
+}
+
+.action-card {
+  width: 100%;
+  border-radius: 10px;
+  padding: 24px;
+  font-family: 'Ubuntu', sans-serif;
+  text-align: center;
+}
+
+.cus-det {
+  background-color: rgba(137, 187, 221, 0.94);
+  box-shadow: 0 2px 10px rgba(100, 172, 219, 0.6);
+}
+
+.transfer-det {
+  background-color: rgba(216, 189, 102, 0.94);
+  box-shadow: 0 2px 10px rgba(233, 214, 110, 0.6);
+}
+
+.new-user {
+  background-color: rgba(137, 221, 214, 0.85);
+  box-shadow: 0 2px 10px rgba(100, 172, 219, 0.6);
+}
+
+.cus-det h1,
+.transfer-det h1,
+.new-user h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 28px;
+}
+
 .cus-det h1 {
   text-decoration: underline rgb(255, 80, 80);
 }
+
 .transfer-det h1 {
   text-decoration: underline rgb(100, 172, 219);
 }
+
 .new-user h2 {
-  text-decoration: underline rgba(65, 225, 158, 0.692);
-}
-.new-user button{
-  margin-top: 25px;
-}
-.h3-in {
-  display: inline;
+  text-decoration: underline rgba(65, 225, 158, 0.8);
 }
 
-/* New */
-.con {
-  position: relative;
-  width: 100vw;
-  min-height: 88.75vh;
-  padding: 0;
-  margin: 0;
-}
-.home_row,
-.customer-table,
-.cus-det,
-.new-user,
-.transfer-det,
-.transac_table {
-  padding-bottom: 5rem;
-  margin: auto;
-}
-.home_row {
-  margin-top: 4%;
+.card-info h3,
+.sender-name {
+  font-size: 18px;
+  margin: 12px 0;
+  line-height: 1.4;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  right: 0;
+.card-info span,
+.sender-name span {
+  font-weight: 700;
+}
+
+.email-text {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.card-form {
+  text-align: left;
+  margin-top: 16px;
+}
+
+.card-form label {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.card-form .form-group {
+  margin-bottom: 16px;
+}
+
+.cus-btn,
+.send-btn,
+.new-user button[type='submit'] {
+  margin-top: 12px;
+}
+
+.action-card .btn {
+  display: block;
   width: 100%;
-  height: 5rem;
+}
+
+/* Footer */
+.footer {
+  flex-shrink: 0;
+  width: 100%;
   background-color: #1abc9c;
   text-align: center;
+  padding: 16px 12px;
 }
 
 .footer p {
-  margin-top: 15px;
+  margin: 0;
   font-size: 12px;
+  line-height: 1.5;
   color: #fff;
 }
 
-.con_cusview {
-  background: url('../images/customer_bg.jpg') no-repeat center center fixed;
-  background-size: cover;
+/* Tablet & smaller desktop (<= 991px) */
+@media (max-width: 991px) {
+  .home-page-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-page-content > .container {
+    width: 100%;
+  }
+
+  .home-con {
+    text-align: center;
+  }
+
+  .home-h1 {
+    font-size: 30px;
+  }
+
+  .home-img {
+    max-width: 420px;
+  }
+
+  .card-page-content {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .action-card {
+    padding: 32px 28px;
+  }
 }
-.con_trans {
-  background: url('../images/transfer_bg.jpg') no-repeat center center fixed;
-  background-size: cover;
+
+/* Mobile (<= 767px) */
+@media (max-width: 767px) {
+  .navbar {
+    letter-spacing: 2px;
+  }
+
+  .navbar-nav {
+    margin: 8px -15px 0;
+    text-align: center;
+  }
+
+  .home-wrapper {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .home-h1 {
+    font-size: 26px;
+  }
+
+  .home-sub {
+    font-size: 16px;
+  }
+
+  .home-img {
+    max-width: 100%;
+  }
+
+  .table-page-wrapper {
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+
+  .page-heading {
+    font-size: 26px;
+  }
+
+  .table-responsive {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+  }
+
+  .card-page-content,
+  .home-page-content {
+    align-items: center;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: 28px;
+  }
+
+  .card-page-content > .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .action-card {
+    padding: 28px 20px;
+  }
+
+  .cus-det h1,
+  .transfer-det h1,
+  .new-user h2 {
+    font-size: 24px;
+  }
+
+  .btn-block-xs {
+    display: block;
+    width: 100%;
+  }
+
+  .footer p {
+    font-size: 11px;
+  }
 }
-.con_new {
-  background: url('../images/new_bg.jpg') no-repeat center center fixed;
-  background-size: cover;
-}
-.cus-det,
-.transfer-det,.new-user {
-  border-radius: 9px;
-  padding-top: 20px;
-  font-family: 'Ubuntu', sans-serif;
-}
-.cus-det {
-  background-color: rgb(137, 187, 221);
-  box-shadow: 0px 0px 5px rgb(100, 172, 219);
-}
-.transfer-det {
-  background-color: rgb(216, 189, 102);
-  box-shadow: 0px 0px 5px rgb(233, 214, 110);
-}
-.new-user {
-  background-color: rgba(137, 221, 214, 0.356);
-  box-shadow: 0px 0px 5px rgb(100, 172, 219);
-}
-.home_btn {
-  margin-top: 25px;
-}
-.inp{
-  width: 50%;
-  margin-left: 111px;
-  margin-top: 15px;
+
+/* Desktop ( >= 992px ) */
+@media (min-width: 992px) {
+  .home-page-content {
+    display: flex;
+    align-items: center;
+  }
+
+  .home-page-content > .container {
+    width: 100%;
+  }
+
+  .home-con {
+    padding: 20px 48px;
+    text-align: left;
+  }
+
+  .con_cusview,
+  .con_trans,
+  .con_new {
+    background-attachment: fixed;
+  }
 }

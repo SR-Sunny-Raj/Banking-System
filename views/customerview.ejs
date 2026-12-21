@@ -1,16 +1,23 @@
 <%- include('./partials/header.ejs'); -%>
-
-  <body class="con_cusview">
-    <div class="container-fluid">
-<div class="row row_cus">
-<div class="cus-det col-md-4">
-    <h1>Customer Details</h1>
-    <h3>Name :- <%= nameCustomer.name %></h3>
-    <h3>Email ID -: <%= nameCustomer.mail %></h3>
-    <h3>Account Balance -: <%= nameCustomer.balance %></h3>
-    <form action="/transfer" method="post">
-    <button class="btn btn-warning cus-btn" name="transfer_btn" value=<%= nameCustomer._id %>>Transfer Money</button>
-    </form>
-</div>
-</div>
-<%-include('./partials/footer.ejs'); -%>
+<body class="page-body con_cusview">
+  <%- include('./partials/navbar.ejs'); -%>
+  <main class="page-content card-page-content">
+    <div class="container">
+      <div class="row">
+        <div class="col-xs-12 col-sm-10 col-sm-offset-1 col-md-6 col-md-offset-3 col-lg-4 col-lg-offset-4">
+          <div class="cus-det action-card">
+            <h1>Customer Details</h1>
+            <div class="card-info">
+              <h3><span>Name:</span> <%= nameCustomer.name %></h3>
+              <h3 class="email-text"><span>Email ID:</span> <%= nameCustomer.mail %></h3>
+              <h3><span>Account Balance:</span> <%= nameCustomer.balance %></h3>
+            </div>
+            <form action="/transfer" method="post">
+              <button class="btn btn-warning cus-btn" name="transfer_btn" value="<%= nameCustomer._id %>">Transfer Money</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+<%- include('./partials/footer.ejs'); -%>

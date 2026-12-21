@@ -1,10 +1,18 @@
 <%- include('./partials/header.ejs'); -%>
-<body>
-    <div class="container-fluid con">
-<div class="row home_row">
-<div class="home-con col-md-7"><h1 class="home-h1">Welcome to TSF Banking System</h1><h4>Your money is in the safe hand.</h4><button type="button" onclick="location.href='/newuser'" class="btn btn-primary btn-lg home_btn">Create Account</button></div>
-<div class="col-md-5">
-    <img class="home-img" src=".././images/bank_home_background.jpg" alt="backgroung image"></h4>
+<body class="page-body">
+  <%- include('./partials/navbar.ejs'); -%>
+  <main class="page-content home-page-content">
+    <div class="container home-wrapper">
+      <div class="row home_row">
+        <div class="col-xs-12 col-sm-12 col-md-6 home-con">
+          <h1 class="home-h1">Welcome to TSF Banking System</h1>
+          <h4 class="home-sub">Your money is in safe hands.</h4>
+          <button type="button" onclick="location.href='/newuser'" class="btn btn-primary btn-lg home_btn">Create Account</button>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-6 home-img-col">
+          <img class="home-img img-responsive center-block" src="/images/bank_home_background.jpg" alt="TSF Banking illustration">
+        </div>
+      </div>
     </div>
-</div>
-<%-include('./partials/footer.ejs'); -%>
+  </main>
+<%- include('./partials/footer.ejs'); -%>
