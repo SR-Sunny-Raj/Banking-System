@@ -1,15 +1,12 @@
 require('dotenv').config();
 const express = require('express');
-const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
-const _ = require('lodash');
 const app = express();
 
 let flag = '0';
 let newflag = '0';
 
-
-app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
@@ -18,17 +15,6 @@ if (!mongoUri) {
   console.error('MONGODB_URI is not defined in environment variables.');
   process.exit(1);
 }
-
-mongoose.connect(mongoUri, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
-
-const db = mongoose.connection;
-db.on('error', console.error.bind(console, 'connection error:'));
-db.once('open', function () {
-  // we're connected!
-});
 
 // Customer Schema
 const customerSchema = new mongoose.Schema({
@@ -45,179 +31,156 @@ const transactionSchema = new mongoose.Schema({
   dateTime: String,
 });
 
-// Transaction model
+// Models
 const Transaction = mongoose.model('Transaction', transactionSchema);
-
-// Customer Model
 const Customer = mongoose.model('Customer', customerSchema);
 
 // Dummy Customers
-const customer1 = new Customer({
-  name: 'Sunny Raj',
-  mail: 'sraj1333.sr@gmail.com',
-  balance: 80000,
-});
-const customer2 = new Customer({
-  name: 'Sudipto Ghosh',
-  mail: 'sghosh@mail.com',
-  balance: 90000,
-});
-const customer3 = new Customer({
-  name: 'Sunny Soni',
-  mail: 'ssoni@mail.com',
-  balance: 70000,
-});
-const customer4 = new Customer({
-  name: 'Sanket Prakher',
-  mail: 'sprakher@mail.com',
-  balance: 60000,
-});
-const customer5 = new Customer({
-  name: 'Vidit Vaibhav',
-  mail: 'vvaibhavn@mail.com',
-  balance: 40000,
-});
-const customer6 = new Customer({
-  name: 'Simran Parveen',
-  mail: 'sparveen@mail.com',
-  balance: 10000,
-});
-const customer7 = new Customer({
-  name: 'Ritesh Kumar',
-  mail: 'rkumar@gmail.com',
-  balance: 500,
-});
-const customer8 = new Customer({
-  name: 'Subrata Midya',
-  mail: 'smidya@gmail.com',
-  balance: 550000,
-});
-const customer9 = new Customer({
-  name: 'Mitali Hargovind',
-  mail: 'mhargovind@mail.com',
-  balance: 46000,
-});
-const customer10 = new Customer({
-  name: 'Shubham Kumar',
-  mail: 'skumar@mail.com',
-  balance: 350000,
-});
-
-// Array of DummyCustomers
 const dummyCustomers = [
-  customer1,
-  customer2,
-  customer3,
-  customer4,
-  customer5,
-  customer6,
-  customer7,
-  customer8,
-  customer9,
-  customer10,
+  { name: 'Sunny Raj', mail: 'sraj1333.sr@gmail.com', balance: 80000 },
+  { name: 'Sudipto Ghosh', mail: 'sghosh@mail.com', balance: 90000 },
+  { name: 'Sunny Soni', mail: 'ssoni@mail.com', balance: 70000 },
+  { name: 'Sanket Prakher', mail: 'sprakher@mail.com', balance: 60000 },
+  { name: 'Vidit Vaibhav', mail: 'vvaibhavn@mail.com', balance: 40000 },
+  { name: 'Simran Parveen', mail: 'sparveen@mail.com', balance: 10000 },
+  { name: 'Ritesh Kumar', mail: 'rkumar@gmail.com', balance: 500 },
+  { name: 'Subrata Midya', mail: 'smidya@gmail.com', balance: 550000 },
+  { name: 'Mitali Hargovind', mail: 'mhargovind@mail.com', balance: 46000 },
+  { name: 'Shubham Kumar', mail: 'skumar@mail.com', balance: 350000 },
 ];
 
 // Home route of the website
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
   flag = '0';
   newflag = '0';
-  Customer.find({}, function (err, foundItem) {
-    if (foundItem.length === 0) {
-      Customer.insertMany(dummyCustomers, function (err) {
-        if (err) {
-          console.log(err);
-        } else {
-          console.log('Succesfully Saved');
-        }
-      });
+  try {
+    const count = await Customer.countDocuments();
+    if (count === 0) {
+      await Customer.insertMany(dummyCustomers);
+      console.log('Successfully seeded dummy customers');
     }
-  });
-  res.render('Home');
+    res.render('Home');
+  } catch (err) {
+    console.error('Error loading home page:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
 // GET request for customers
-app.get('/customers', (req, res) => {
+app.get('/customers', async (req, res) => {
   flag = '0';
-  Customer.find({}, function (err, foundItem) {
-      res.render('customers', { customerList: foundItem,newFlag: newflag });
-  })
+  try {
+    const foundItem = await Customer.find({});
+    res.render('customers', { customerList: foundItem, newFlag: newflag });
+  } catch (err) {
+    console.error('Error fetching customers:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
 // POST request for showcustomer
-app.post('/showcustomer', (req, res) => {
+app.post('/showcustomer', async (req, res) => {
   flag = '0';
-  newflag = '0'
+  newflag = '0';
   const customerId = req.body.button;
-  Customer.findOne({ _id: customerId }, (err, foundList) => {
+  try {
+    const foundList = await Customer.findById(customerId);
+    if (!foundList) {
+      return res.redirect('/customers');
+    }
     res.render('customerview', { nameCustomer: foundList });
-  });
+  } catch (err) {
+    console.error('Error fetching customer details:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
 // POST request for transfer
-app.post('/transfer', (req, res) => {
+app.post('/transfer', async (req, res) => {
   flag = '0';
   newflag = '0';
   const customerId = req.body.transfer_btn;
-  Customer.findOne({ _id: customerId }, (err, foundList) => {
-    Customer.find({}, (err, foundItem) => {
-      res.render('transfer', {
-        nameCustomer: foundList,
-        listCustomers: foundItem,
-      });
+  try {
+    const [foundList, foundItem] = await Promise.all([
+      Customer.findById(customerId),
+      Customer.find({}),
+    ]);
+    if (!foundList) {
+      return res.redirect('/customers');
+    }
+    res.render('transfer', {
+      nameCustomer: foundList,
+      listCustomers: foundItem,
     });
-  });
+  } catch (err) {
+    console.error('Error loading transfer page:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
 // POST request for sendmoney
-app.post('/sendmoney', (req, res) => {
+app.post('/sendmoney', async (req, res) => {
   flag = '0';
   const senderId = req.body.send_btn;
   const recipientId = req.body.recipient_name;
-  const amount = req.body.amount;
-  if (senderId === recipientId) {
+  const amount = Number(req.body.amount);
+
+  if (!senderId || !recipientId || senderId === recipientId || !Number.isFinite(amount) || amount <= 0) {
     flag = '1'; // Can't Perform this action. Please choose a valid recipient alert
-    if (!err) {
-      res.redirect('/transactions');
+    return res.redirect('/transactions');
+  }
+
+  try {
+    const [senderData, recipientData] = await Promise.all([
+      Customer.findById(senderId),
+      Customer.findById(recipientId),
+    ]);
+
+    if (!senderData || !recipientData) {
+      flag = '1';
+      return res.redirect('/transactions');
     }
-  } else {
-    Customer.findOne({ _id: senderId }, (err, senderData) => {
-      if (senderData.balance < amount) {
-        flag = '2'; //Insufficient Fund!! Transaction Failed alert flag
-        if (!err) {
-          res.redirect('/transactions');
-        }
-      } else {
-        Customer.findOne({ _id: recipientId }, (err, recipientData) => {
-          recipientData.balance =
-            Number(recipientData.balance) + Number(amount);
-          senderData.balance = Number(senderData.balance) - Number(amount);
-          recipientData.save();
-          senderData.save();
-          var datetime = String(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
-          const transaction = new Transaction({
-            senderName: senderData.name,
-            receiverName: recipientData.name,
-            amount: amount,
-            dateTime: datetime,
-          });
-          flag = '3'; //Transaction Successful alert flag
-          transaction.save((err) => {
-            if (!err) {
-              res.redirect('/transactions');
-            }
-          });
-        });
-      }
+
+    if (senderData.balance < amount) {
+      flag = '2'; // Insufficient Fund!! Transaction Failed alert flag
+      return res.redirect('/transactions');
+    }
+
+    recipientData.balance = Number(recipientData.balance) + amount;
+    senderData.balance = Number(senderData.balance) - amount;
+
+    const datetime = String(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
+    const transaction = new Transaction({
+      senderName: senderData.name,
+      receiverName: recipientData.name,
+      amount: amount,
+      dateTime: datetime,
     });
+
+    await Promise.all([
+      recipientData.save(),
+      senderData.save(),
+      transaction.save(),
+    ]);
+
+    flag = '3'; // Transaction Successful alert flag
+    res.redirect('/transactions');
+  } catch (err) {
+    console.error('Error processing transfer:', err);
+    res.status(500).send('Internal Server Error');
   }
 });
 
 // GET request for transaction
-app.get('/transactions', (req, res) => {
+app.get('/transactions', async (req, res) => {
   newflag = '0';
-  Transaction.find({}, (err, foundItem) => {
+  try {
+    const foundItem = await Transaction.find({});
     res.render('transactions', { transactionAll: foundItem, flag: flag });
-  });
+  } catch (err) {
+    console.error('Error fetching transactions:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
 // GET request for Newuser creation
@@ -226,36 +189,44 @@ app.get('/newuser', (req, res) => {
 });
 
 // POST request for Newuser Creation
-app.post('/newUser', (req, res) => {
+app.post('/newUser', async (req, res) => {
   newflag = '0';
-  Customer.find({}, (err, foundItem) => {
-    foundItem.forEach(function f(element) {
-      if (element.mail === req.body.mail) {
-        newflag = '2';
-  res.redirect('/customers');
-      }
-    });
-    if (newflag != '2' && newflag === '0') {
-          newflag = '1';
-        const customer = new Customer({
-          name: req.body.name,
-          mail: req.body.mail,
-          balance: req.body.balance
-        });
-      customer.save((err) => {
-        if (!err) {
-          res.redirect('/customers');
-        }
-      });
+  try {
+    const existingCustomer = await Customer.findOne({ mail: req.body.mail });
+    if (existingCustomer) {
+      newflag = '2';
+      return res.redirect('/customers');
     }
-  });
+
+    const customer = new Customer({
+      name: req.body.name,
+      mail: req.body.mail,
+      balance: Number(req.body.balance),
+    });
+
+    await customer.save();
+    newflag = '1';
+    res.redirect('/customers');
+  } catch (err) {
+    console.error('Error creating user:', err);
+    res.status(500).send('Internal Server Error');
+  }
 });
 
-// Ports
-let port = process.env.PORT;
-if (port == null || port == '') {
-  port = 3000;
+// Connect to MongoDB and start server
+const port = process.env.PORT || 3000;
+
+async function startServer() {
+  try {
+    await mongoose.connect(mongoUri);
+    console.log('Connected to MongoDB');
+    app.listen(port, () => {
+      console.log(`Server has started successfully on port ${port}`);
+    });
+  } catch (err) {
+    console.error('Failed to connect to MongoDB:', err);
+    process.exit(1);
+  }
 }
-app.listen(port, () => {
-  console.log('Server has started succesfully');
-});
+
+startServer();

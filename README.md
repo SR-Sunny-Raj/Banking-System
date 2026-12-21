@@ -41,8 +41,8 @@ flowchart LR
 ### Request Flow
 
 1. A client sends an HTTP `GET` or `POST` request to `app.js`.
-2. Express parses URL-encoded form bodies using `body-parser` and serves static assets (CSS, images) from `public/`.
-3. Route handlers query or mutate MongoDB collections via the `Customer` and `Transaction` Mongoose models.
+2. Express parses URL-encoded form bodies using `express.urlencoded({ extended: true })` and serves static assets (CSS, images) from `public/`.
+3. Route handlers query or mutate MongoDB collections via `async`/`await` using the `Customer` and `Transaction` Mongoose models.
 4. Server renders the corresponding EJS template from `views/` (composing `header.ejs`, `navbar.ejs`, and `footer.ejs` partials) or redirects with status flags.
 
 ---
@@ -51,11 +51,11 @@ flowchart LR
 
 | Layer | Technology |
 | :--- | :--- |
-| **Runtime** | Node.js (`18.13.0` declared in `engines`) |
-| **Web Framework** | Express (`^4.17.1`) |
-| **Templating Engine** | EJS (`^3.1.6`) |
-| **Database & ODM** | MongoDB Atlas, Mongoose (`^5.13.7`) |
-| **Middleware & Config** | `body-parser` (`^1.19.0`), `dotenv` |
+| **Runtime** | Node.js (`>=24.0.0`) |
+| **Web Framework** | Express (`^4.21.2`) |
+| **Templating Engine** | EJS (`^3.1.10`) |
+| **Database & ODM** | MongoDB Atlas, Mongoose (`^8.12.1`) |
+| **Config & Dev Tools** | `dotenv` (`^18.0.10`), `nodemon` (`^3.1.9`, devDependency) |
 | **Frontend Styling** | Bootstrap 3.3.7 (CDN), custom CSS (`public/css/styles.css`), Google Fonts (`Ubuntu`) |
 | **Frontend Scripts** | jQuery 3.5.1 & Bootstrap 3.3.7 JS (CDN) for responsive navbar collapse |
 
@@ -172,11 +172,11 @@ Create a `.env` file in the project root (see `.env.example`):
 
 4. **Start the server**
    ```bash
-   node app.js
+   npm start
    ```
    Or with auto-reload during development:
    ```bash
-   npx nodemon app.js
+   npm run dev
    ```
 
 5. **Open in browser**
@@ -194,12 +194,9 @@ Create a `.env` file in the project root (see `.env.example`):
 
 ## Known Limitations & Future Improvements
 
-- **Self-transfer error bug:** In `POST /sendmoney`, the `senderId === recipientId` branch references an undefined `err` variable.
 - **Global alert flags:** `flag` and `newflag` are module-level variables shared across all requests; replacing them with session/flash messages or query parameters prevents cross-user race conditions.
-- **Non-atomic transfers:** Sender and recipient balances are updated with two separate `.save()` calls; MongoDB sessions/transactions or atomic updates would improve reliability.
-- **Duplicate check & validation:** `POST /newUser` scans all customers instead of using `Customer.findOne({ mail })` with a unique schema index, and `POST /sendmoney` should explicitly validate `Number(amount) > 0`.
-- **Unused dependencies:** `alert`, `js-alert`, `popups`, and `lodash` are currently unused in `app.js`, and `nodemon` can be moved to `devDependencies`.
-- **Scripts:** Adding `"start": "node app.js"` and `"dev": "nodemon app.js"` to `package.json` will simplify running and deploying the app.
+- **Non-atomic transfers:** Sender and recipient balances are saved concurrently with `Promise.all`; MongoDB sessions/transactions would guarantee atomicity if one write fails.
+- **Unique email index:** Adding a `unique: true` index on `mail` in the `Customer` schema would guard against race conditions during concurrent account creation.
 
 ---
 
