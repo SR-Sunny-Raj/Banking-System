@@ -141,17 +141,17 @@ textarea {
 
 /* Background pages & centered cards */
 .con_cusview {
-  background: url('../images/customer_bg.jpg') no-repeat center center;
+  background: #dceaf5 url('../images/customer_bg.jpg') no-repeat center center;
   background-size: cover;
 }
 
 .con_trans {
-  background: url('../images/transfer_bg.jpg') no-repeat center center;
+  background: #f2ead2 url('../images/transfer_bg.jpg') no-repeat center center;
   background-size: cover;
 }
 
 .con_new {
-  background: url('../images/new_bg.jpg') no-repeat center center;
+  background: #d8efed url('../images/new_bg.jpg') no-repeat center center;
   background-size: cover;
 }
 

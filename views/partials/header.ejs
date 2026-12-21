@@ -12,5 +12,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap">
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/styles.css">
+  <% if (typeof preloadBg !== 'undefined' && preloadBg) { %>
+    <link rel="preload" as="image" href="<%= preloadBg %>" fetchpriority="high">
+  <% } %>
+  <% if (typeof prefetchBg !== 'undefined' && prefetchBg) { %>
+    <link rel="prefetch" as="image" href="<%= prefetchBg %>">
+  <% } %>
   <link rel="shortcut icon" href="/images/favicon.ico" type="image/x-icon">
 </head>
